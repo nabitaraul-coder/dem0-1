@@ -8,7 +8,7 @@ if(!isset($_SESSION['user']))
     exit();
 }
 
-/* Search Bills */
+/* Search Orders */
 
 if(isset($_GET['search']))
 {
@@ -29,7 +29,12 @@ else
             ORDER BY orders.id DESC";
 }
 
-$result = mysqli_query($conn, $sql);
+$result = mysqli_query($conn,$sql);
+
+if(!$result)
+{
+    die(mysqli_error($conn));
+}
 ?>
 
 <!DOCTYPE html>
@@ -40,32 +45,28 @@ $result = mysqli_query($conn, $sql);
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Cafe Nova | Bills</title>
+<title>Cafe Nova | Orders</title>
 
-<link
-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
 <style>
 
 body{
     margin:0;
-    background:#f8f5f1;
-    font-family:Arial,sans-serif;
-    color:#3d2b1f;
+    font-family:'Poppins',sans-serif;
+    background:#f8f5f0;
+    color:#403630;
 }
 
-/* SIDEBAR */
-
 .sidebar{
-    width:240px;
+    width:245px;
     height:100vh;
     position:fixed;
     left:0;
     top:0;
-    background:#3b2418;
-    padding:25px 15px;
-    color:white;
+    background:#fffaf7;
+    border-right:1px solid #eadfd8;
+    padding:28px 18px;
 }
 
 .logo{
@@ -73,41 +74,43 @@ body{
     margin-bottom:35px;
 }
 
-.logo-icon{font-size:40px;}
+.logo-icon{
+    font-size:42px;
+}
 
 .logo h2{
-    font-size:24px;
-    margin:8px 0 3px;
+    font-family:'Playfair Display',serif;
+    font-size:27px;
+    font-weight:700;
 }
 
 .logo p{
-    font-size:12px;
-    color:#d8c2b2;
+    font-size:11px;
+    color:#8a766b;
 }
 
 .nav-link{
-    color:#eadbd0;
-    padding:13px 15px;
-    border-radius:10px;
+    color:#62554d;
+    padding:12px 15px;
+    border-radius:12px;
     margin-bottom:7px;
-    text-decoration:none;
     display:block;
+    text-decoration:none;
 }
 
-.nav-link:hover,
+.nav-link:hover{
+    background:#f5e5df;
+}
+
 .nav-link.active{
-    background:#6f4530;
-    color:white;
+    background:#e9c7ba;
+    color:#403029;
 }
-
-/* MAIN */
 
 .main{
-    margin-left:240px;
-    padding:35px;
+    margin-left:245px;
+    padding:35px 40px;
 }
-
-/* HEADER */
 
 .page-header{
     display:flex;
@@ -117,29 +120,15 @@ body{
 }
 
 .page-header h1{
-    font-size:28px;
-    font-weight:bold;
-    margin-bottom:5px;
+    font-family:'Playfair Display',serif;
+    font-size:30px;
 }
 
-.page-header p{
-    color:#8b7b70;
-    margin:0;
-}
-
-/* BILL BOX */
-
-.bill-box{
-    background:white;
+.order-box{
+    background:#fff;
+    border-radius:20px;
     padding:25px;
-    border-radius:18px;
-    box-shadow:0 4px 15px rgba(0,0,0,.07);
-}
-
-/* TABLE */
-
-.table{
-    vertical-align:middle;
+    box-shadow:0 5px 18px rgba(80,60,45,.08);
 }
 
 .table thead th{
@@ -165,41 +154,32 @@ body{
 .empty{
     text-align:center;
     padding:40px;
-    color:#8b7b70;
 }
-
-/* FOOTER */
 
 footer{
     text-align:center;
     margin-top:40px;
-    padding:20px;
-    color:#9a8a80;
+    color:#82766e;
     font-size:13px;
 }
 
-/* MOBILE */
-
 @media(max-width:768px){
 
-    .sidebar{
-        width:100%;
-        height:auto;
-        position:relative;
-    }
+.sidebar{
+width:100%;
+height:auto;
+position:relative;
+}
 
-    .main{
-        margin-left:0;
-        padding:20px;
-    }
+.main{
+margin-left:0;
+padding:20px;
+}
 
-    .page-header{
-        display:block;
-    }
+.page-header{
+display:block;
+}
 
-    .page-header .btn{
-        margin-top:15px;
-    }
 }
 
 </style>
@@ -208,268 +188,101 @@ footer{
 
 <body>
 
-<!-- SIDEBAR -->
-
 <div class="sidebar">
 
-    <div class="logo">
+<div class="logo">
 
-        <div class="logo-icon">☕</div>
+<div class="logo-icon">☕</div>
 
-        <h2>Cafe Nova</h2>
+<h2>Cafe Nova</h2>
 
-        <p>Management System</p>
-
-    </div>
-
-    <a href="dashboard.php" class="nav-link">
-        🏠 Dashboard
-    </a>
-
-    <a href="category.php" class="nav-link">
-        📂 Categories
-    </a>
-
-    <a href="menu.php" class="nav-link">
-        🍔 Menu
-    </a>
-
-    <a href="staff.php" class="nav-link">
-        👨‍🍳 Staff
-    </a>
-
-    <a href="order.php" class="nav-link">
-        🧾 Orders
-    </a>
-
-    <a href="bill.php" class="nav-link active">
-        💵 Bills
-    </a>
-
-    <hr>
-
-    <a href="logout.php" class="nav-link">
-        🚪 Logout
-    </a>
+<p>MANAGEMENT SYSTEM</p>
 
 </div>
 
+<a href="dashboard.php" class="nav-link">🏠 Dashboard</a>
 
-<!-- MAIN -->
+<a href="category.php" class="nav-link">📂 Categories</a>
+
+<a href="menu.php" class="nav-link">🍔 Menu</a>
+
+<a href="staff.php" class="nav-link">👨‍🍳 Staff</a>
+
+<a href="order.php" class="nav-link active">🧾 Orders</a>
+
+<a href="bill.php" class="nav-link">💵 Bills</a>
+
+<hr>
+
+<a href="logout.php" class="nav-link">🚪 Logout</a>
+
+</div>
 
 <div class="main">
 
-    <!-- HEADER -->
+<div class="page-header">
 
-    <div class="page-header">
+<div>
 
-        <div>
+<h1>🧾 Order Management</h1>
 
-            <h1>💵 Bill Management</h1>
-
-            <p>
-                View and print Cafe Nova customer bills.
-            </p>
-
-        </div>
-
-        <div>
-
-            <a href="dashboard.php"
-               class="btn btn-secondary">
-
-                Dashboard
-
-            </a>
-
-        </div>
-
-    </div>
-
-
-    <!-- BILL CONTENT -->
-
-    <div class="bill-box">
-
-        <!-- SEARCH -->
-
-        <form method="GET" class="mb-4">
-
-            <div class="input-group">
-
-                <input
-                    type="text"
-                    name="search"
-                    class="form-control"
-                    placeholder="Search customer or staff..."
-                    value="<?php
-                    echo isset($_GET['search'])
-                    ? htmlspecialchars($_GET['search'])
-                    : '';
-                    ?>"
-                >
-
-                <button class="btn btn-primary">
-                    🔍 Search
-                </button>
-
-                <a href="bill.php"
-                   class="btn btn-secondary">
-
-                    Reset
-
-                </a>
-
-            </div>
-
-        </form>
-
-
-        <!-- TABLE -->
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered">
-
-                <thead>
-
-                    <tr>
-
-                        <th>Bill No</th>
-                        <th>Customer</th>
-                        <th>Staff</th>
-                        <th>Date</th>
-                        <th>Total</th>
-                        <th>Action</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                <?php
-
-                if(mysqli_num_rows($result) > 0)
-                {
-
-                    while($row = mysqli_fetch_assoc($result))
-                    {
-
-                ?>
-
-                    <tr>
-
-                        <td>
-                            #<?php echo $row['id']; ?>
-                        </td>
-
-                        <td>
-                            <?php
-                            echo htmlspecialchars(
-                                $row['customer_name']
-                            );
-                            ?>
-                        </td>
-
-                        <td>
-                            <?php
-                            echo htmlspecialchars(
-                                $row['staff_name']
-                            );
-                            ?>
-                        </td>
-
-                        <td>
-                            <?php echo $row['order_date']; ?>
-                        </td>
-
-                        <td class="total">
-
-                            Rs.
-                            <?php
-                            echo number_format(
-                                $row['total_amount'],
-                                2
-                            );
-                            ?>
-
-                        </td>
-
-                        <td>
-
-                            <a
-                                href="print_bill.php?id=<?php echo $row['id']; ?>"
-                                class="btn btn-success btn-sm">
-
-                                🖨 Print
-
-                            </a>
-
-                            <a
-                                href="view_order.php?id=<?php echo $row['id']; ?>"
-                                class="btn btn-primary btn-sm">
-
-                                👁 View
-
-                            </a>
-
-                        </td>
-
-                    </tr>
-
-                <?php
-
-                    }
-
-                }
-                else
-                {
-
-                ?>
-
-                    <tr>
-
-                        <td colspan="6"
-                            class="empty">
-
-                            💵 No bills found.
-
-                        </td>
-
-                    </tr>
-
-                <?php
-
-                }
-
-                ?>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-
-    <!-- FOOTER -->
-
-    <footer>
-
-        <hr>
-
-        © 2026 Cafe Nova Management System
-
-        <br>
-
-        BCA 4th Semester Project
-
-    </footer>
+<p>Manage Cafe Nova customer orders.</p>
 
 </div>
 
-</body>
+<div>
 
-</html>
+<a href="dashboard.php" class="btn btn-secondary">Dashboard</a>
+
+<a href="add_order.php" class="btn btn-success">+ New Order</a>
+
+</div>
+
+</div>
+
+<div class="order-box">
+
+<form method="GET" class="mb-4">
+
+<div class="input-group">
+
+<input
+type="text"
+name="search"
+class="form-control"
+placeholder="Search customer or staff..."
+value="<?php echo isset($_GET['search'])?htmlspecialchars($_GET['search']):''; ?>">
+
+<button class="btn btn-primary">🔍 Search</button>
+
+<a href="order.php" class="btn btn-secondary">Reset</a>
+
+</div>
+
+</form>
+
+<div class="table-responsive">
+
+<table class="table table-bordered">
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+
+<th>Customer</th>
+
+<th>Staff</th>
+
+<th>Date</th>
+
+<th>Total</th>
+
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody>
